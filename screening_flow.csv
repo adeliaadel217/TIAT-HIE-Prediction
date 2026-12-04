@@ -1,0 +1,15 @@
+stage,records
+raw,322278385
+missing_non_numeric_or_nonfinite,0
+play_time_ms_nonpositive,62294758
+time_ms_nonpositive,0
+user_id_noninteger,0
+video_id_noninteger,0
+time_ms_noninteger,0
+is_like_outside_0_1,0
+is_comment_outside_0_1,0
+is_forward_outside_0_1,0
+is_hate_outside_0_1,0
+passed_screening,259983627
+exact_duplicates_removed_round1,2817241
+retained_round1,257166386

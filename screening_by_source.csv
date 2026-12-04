@@ -1,0 +1,5 @@
+source,missing_non_numeric_or_nonfinite,play_time_ms_nonpositive,time_ms_nonpositive,user_id_noninteger,video_id_noninteger,time_ms_noninteger,is_like_outside_0_1,is_comment_outside_0_1,is_forward_outside_0_1,is_hate_outside_0_1,passed_screening
+log_standard_4_08_to_4_21_27k_part1.csv,0,13548176,0,0,0,0,0,0,0,0,54600112
+log_standard_4_08_to_4_21_27k_part2.csv,0,13731005,0,0,0,0,0,0,0,0,54417283
+log_standard_4_22_to_5_08_27k_part1.csv,0,17594912,0,0,0,0,0,0,0,0,75467108
+log_standard_4_22_to_5_08_27k_part2.csv,0,17420665,0,0,0,0,0,0,0,0,75499124
