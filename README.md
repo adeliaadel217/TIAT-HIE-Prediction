@@ -27,7 +27,7 @@ Cells 15–17 produce the test metrics, paired user-level bootstrap comparisons,
 and ROC and precision–recall curves. The experiment configuration is recorded
 in `protocol.json` and the software versions in `environment.json`.
 
-## Round 2 analyses
+## Supplementary analyses
 
 Set `R2_RUN` in Cell 18 to the experiment directory. The audit uses the four
 source CSV files, `protocol.json`, `windows.parquet`, `sample_index_all.parquet`,
