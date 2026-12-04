@@ -1,60 +1,92 @@
 # Next-window high-intensity engagement prediction
 
-This notebook predicts high-intensity engagement (HIE) in the next short-video
-interaction window using eight preceding windows from the same user.
+This repository contains the notebook and supplementary results for a study of
+high-intensity engagement (HIE) in short-video interactions on KuaiRand-27K.
+The prediction task uses eight preceding windows to estimate whether the next
+window will contain at least one interaction that exceeds the user's historical
+intensity threshold.
+
+## Repository contents
+
+The notebook and all six supplementary CSV files are located in the root of
+this repository.
+
+| File | Contents |
+|---|---|
+| `3_TIAT_HIE_Prediction.ipynb` | Data preprocessing, window construction, model training, evaluation, and supplementary analyses. |
+| `screening_flow.csv` | Overall record counts from raw input through screening and duplicate removal. |
+| `screening_by_source.csv` | Counts of excluded records for each source file, classified by the first screening criterion that each record failed. |
+| `window_profiles.csv` | Viewing duration, interaction timing, feedback, and prior activity across the three window eligibility groups. |
+| `utc_boundaries.csv` | Counts of consecutive interaction pairs crossing a UTC clock-hour boundary, including pairs separated by five minutes or less. |
+| `intensity_by_user.csv` | Within-user intensity quantiles summarized across users. |
+| `hie_label_sensitivity.csv` | HIE prevalence and label changes under the primary and historical 95th-percentile thresholds, by partition and overall. |
 
 ## Source data
 
-The study uses four standard interaction logs from [KuaiRand-27K](https://kuairand.com/).
+The study uses the standard recommendation logs from
+[KuaiRand-27K](https://kuairand.com/). Download the following four files from
+the dataset provider before running the notebook:
 
 - `log_standard_4_08_to_4_21_27k_part1.csv`
 - `log_standard_4_08_to_4_21_27k_part2.csv`
 - `log_standard_4_22_to_5_08_27k_part1.csv`
 - `log_standard_4_22_to_5_08_27k_part2.csv`
 
-## Main experiment
+## Prediction task
 
-Run Cells 1–12 to prepare the data and train TIAT, logistic regression, and
-XGBoost. The first Cell 13 trains the TIAT ablation models.
+Each complete window contains ten consecutive interactions from one user
+within the same UTC clock hour and chronological partition. A prediction
+example consists of eight input windows followed by one target window.
 
-Before continuing, set `TARGET_RUN` in P1 to the experiment directory printed
-by Cell 1. Run P1–P5 to load the data and models associated with that run.
-The second Cell 13 loads completed ablation models and continues or starts
-training where needed. Cell 14 applies the same procedure to the BST-style
-baseline.
+The primary HIE threshold is the user's historical mean interaction intensity
+plus 1.5 sample standard deviations. It is calculated from at least 100
+interactions with timestamps strictly earlier than the start of the target
+window. A target receives a positive label when at least one of its ten
+interactions exceeds this threshold.
 
-Cells 15–17 produce the test metrics, paired user-level bootstrap comparisons,
-and ROC and precision–recall curves. The experiment configuration is recorded
-in `protocol.json` and the software versions in `environment.json`.
+## Running the main experiment
 
-## Supplementary analyses
+The notebook was organized for use in Google Colab with Google Drive.
+Before running it, update the data and output paths to match your own storage.
 
-Set `R2_RUN` in Cell 18 to the experiment directory. The audit uses the four
-source CSV files, `protocol.json`, `windows.parquet`, `sample_index_all.parquet`,
+1. Run Cells 1–7 to configure the experiment, read the source logs, construct
+   chronological partitions and windows, build prediction sequences, and
+   standardize the features using the training data. Record the experiment
+   directory printed by Cell 1.
+2. Run Cells 8–12 to define and train TIAT and the tabular baselines.
+   The first Cell 13, immediately before P1, trains the TIAT ablation models.
+3. In P1, set `TARGET_RUN` to the experiment directory printed by Cell 1.
+   Run P1–P5 to prepare the saved data and models for the remaining steps.
+   This block also supports resuming the experiment after a Colab restart.
+4. Run the second Cell 13, immediately after P5. It loads completed ablation
+   models and resumes or starts training for any models that are still needed.
+   Run Cell 14 for the BST-style Transformer baseline.
+5. Run Cells 15–17 to compute test metrics, paired user-level bootstrap
+   comparisons, and ROC and precision–recall curves.
+
+The main experiment records its configuration in `protocol.json` and software
+versions in `environment.json` in the experiment directory. Model performance
+is evaluated using the primary HIE threshold.
+
+## Running the supplementary analyses
+
+To reproduce the supplementary analyses, use the four source CSV files and
+the saved preprocessing outputs from the same experiment. The required
+outputs are `protocol.json`, `windows.parquet`, `sample_index_all.parquet`,
 and the interaction files in `interactions_parts/`.
 
-Run Cells 18–22 in order. Cell 19 counts exclusions by screening criterion.
-Cell 20 compares eligible and ineligible windows. Cell 21 examines UTC hour
-boundaries, within-user intensity distributions, and changes in HIE labels.
-Cell 22 checks the output files and writes this README.
+| Cell | Procedure |
+|---|---|
+| 18 | Set `R2_RUN` to the experiment directory and check the source files and preprocessing outputs. |
+| 19 | Count exclusions by screening criterion and source file. |
+| 20 | Compare eligible target windows, labeled ineligible windows, and windows with insufficient history for labeling. |
+| 21 | Examine UTC hour boundaries, summarize intensity distributions, and compare the primary HIE labels with labels based on each user's historical 95th percentile. |
+| 22 | Check that all six supplementary CSV files exist and generate the accompanying documentation. |
 
-The threshold comparison uses the same target windows under both definitions.
-It measures changes in label assignment without retraining the models.
+If the preprocessing outputs are already available, run Cells 18–22 directly.
+These analyses do not require model retraining. The threshold comparison
+measures changes in label assignment on the same eligible targets.
 
-## Audit outputs
-
-The following files are saved in `round2_audit_v1/`:
-
-- `screening_flow.csv` — Record counts at each screening and deduplication stage.
-- `screening_by_source.csv` — First reason for exclusion, reported by source file.
-- `window_profiles.csv` — Viewing duration, interaction timing, feedback, and prior activity by window eligibility.
-- `utc_boundaries.csv` — Counts of consecutive interaction pairs crossing a UTC hour boundary.
-- `intensity_by_user.csv` — Within-user intensity quantiles summarized across users.
-- `hie_label_sensitivity.csv` — Changes in HIE labels under the historical 95th-percentile threshold.
-
-## Audit software
-
-- Python 3.13.18
-- numpy 2.4.6
-- pandas 2.2.3
-- pyarrow 23.0.1
+When the notebook runs, it writes the supplementary files to
+`round2_audit_v1/` inside the experiment directory. The published copies of
+the six CSV files are available directly on the main page of this repository.
